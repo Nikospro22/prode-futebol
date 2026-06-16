@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Prode Mundial 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+  :root {
+    --red: #E8001E;
+    --red-dark: #B5001A;
+    --red-light: #FF1F3D;
+    --gold: #F5C518;
+    --green: #00C566;
+    --bg: #F2F2F7;
+    --card: #FFFFFF;
+    --text: #1A1A2E;
+    --muted: #8E8E93;
+    --border: #E5E5EA;
+    --shadow: 0 2px 16px rgba(0,0,0,0.08);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    max-width: 430px;
+    margin: 0 auto;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    background: var(--red);
+    color: white;
+    padding: 14px 20px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 12px rgba(232,0,30,0.35);
+  }
+  .topbar-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .topbar-trophy { font-size: 20px; }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .topbar-avatar {
+    width: 32px; height: 32px;
+    background: rgba(255,255,255,0.25);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    border: 2px solid rgba(255,255,255,0.5);
+  }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 430px;
+    background: white;
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 8px 0 20px;
+    z-index: 100;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.06);
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; gap: 4px;
+    cursor: pointer; padding: 4px 0;
+    transition: all 0.2s;
+  }
+  .nav-icon { font-size: 22px; line-height: 1; }
+  .nav-label { font-size: 10px; font-weight: 600; color: var(--muted); letter-spacing: 0.3px; }
+  .nav-item.active .nav-label { color: var(--red); }
+  .nav-item.active .nav-icon { transform: scale(1.1); }
+
+  /* PAGES */
+  .page { padding: 0 0 100px; }
+
+  /* SEARCH BAR */
+  .search-wrap { padding: 16px 16px 8px; }
+  .search-box {
+    background: white;
+    border-radius: 14px;
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 16px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+    border: 1.5px solid transparent;
+    transition: border-color 0.2s;
+  }
+  .search-box:focus-within { border-color: var(--red); }
+  .search-box input {
+    flex: 1; border: none; outline: none;
+    font-size: 15px; color: var(--text);
+    background: transparent;
+  }
+  .search-icon { color: var(--muted); font-size: 17px; }
+
+  /* CARDS */
+  .card {
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    margin: 0 16px 12px;
+  }
+  .section-title {
+    font-size: 13px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--muted);
+    padding: 16px 16px 8px;
+  }
+
+  /* RANKING GLOBAL BANNER */
+  .ranking-banner {
+    margin: 8px 16px 4px;
+    background: linear-gradient(135deg, var(--red) 0%, #FF5733 100%);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    display: flex; align-items: center; gap: 14px;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(232,0,30,0.3);
+    position: relative; overflow: hidden;
+  }
+  .ranking-banner::after {
+    content: '';
+    position: absolute; right: -20px; top: -20px;
+    width: 100px; height: 100px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 50%;
+  }
+  .ranking-banner-icon { font-size: 36px; }
+  .ranking-banner-text h3 { color: white; font-size: 17px; font-weight: 700; }
+  .ranking-banner-text p { color: rgba(255,255,255,0.8); font-size: 13px; margin-top: 2px; }
+  .ranking-banner-arrow { margin-left: auto; color: rgba(255,255,255,0.7); font-size: 20px; }
+
+  /* MATCH CARD */
+  .match-card {
+    background: white;
+    border-radius: var(--radius);
+    margin: 0 16px 10px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .match-card:active { transform: scale(0.98); box-shadow: 0 1px 8px rgba(0,0,0,0.08); }
+  .match-card-header {
+    background: var(--bg);
+    padding: 8px 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  .match-group { font-size: 11px; font-weight: 700; color: var(--red); text-transform: uppercase; letter-spacing: 0.5px; }
+  .match-date { font-size: 11px; color: var(--muted); }
+  .match-body { padding: 14px 16px; display: flex; align-items: center; gap: 10px; }
+  .match-team { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .team-flag { font-size: 32px; line-height: 1; }
+  .team-name { font-size: 12px; font-weight: 600; text-align: center; color: var(--text); }
+  .match-score-wrap { flex: 0 0 90px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .match-vs { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--muted); letter-spacing: 1px; }
+  .match-score { font-family: 'Bebas Neue', sans-serif; font-size: 30px; color: var(--text); letter-spacing: 2px; }
+  .match-score.predicted { color: var(--red); }
+  .match-points-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 20px; padding: 3px 10px;
+    font-size: 12px; font-weight: 700;
+  }
+  .pts-4 { background: rgba(0,197,102,0.15); color: var(--green); }
+  .pts-3 { background: rgba(245,197,24,0.15); color: #B8900F; }
+  .pts-0 { background: rgba(142,142,147,0.12); color: var(--muted); }
+  .match-status { font-size: 11px; font-weight: 600; }
+  .status-live { color: var(--red); animation: pulse 1.2s infinite; }
+  .status-done { color: var(--muted); }
+  .status-soon { color: var(--text); }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+  /* PREDICTION MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 200;
+    display: flex; align-items: flex-end;
+    backdrop-filter: blur(4px);
+  }
+  .modal-sheet {
+    background: white;
+    border-radius: 28px 28px 0 0;
+    width: 100%; max-width: 430px;
+    margin: 0 auto;
+    padding: 0 0 40px;
+    max-height: 85vh;
+    overflow-y: auto;
+    animation: slideUp 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+  .modal-handle {
+    width: 40px; height: 5px;
+    background: var(--border);
+    border-radius: 3px;
+    margin: 14px auto 0;
+  }
+  .modal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px; letter-spacing: 1px;
+    text-align: center; padding: 16px 20px 8px;
+    color: var(--text);
+  }
+  .modal-sub { text-align: center; font-size: 13px; color: var(--muted); padding: 0 20px 20px; }
+  .predictor-teams { display: flex; align-items: center; gap: 12px; padding: 0 24px 24px; }
+  .pred-team { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .pred-flag { font-size: 52px; }
+  .pred-name { font-size: 14px; font-weight: 700; text-align: center; }
+  .pred-score-box {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--bg);
+    border-radius: 20px;
+    padding: 6px 14px;
+    margin: 4px 0;
+  }
+  .score-btn {
+    width: 34px; height: 34px;
+    border: none; border-radius: 50%;
+    background: white;
+    font-size: 20px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--red);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: all 0.15s;
+  }
+  .score-btn:active { transform: scale(0.92); }
+  .score-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px; min-width: 44px;
+    text-align: center; color: var(--text);
+  }
+  .pred-vs { font-family: 'Bebas Neue', sans-serif; font-size: 26px; color: var(--border); margin-top: 40px; }
+  .btn-save {
+    margin: 0 24px;
+    width: calc(100% - 48px);
+    padding: 16px;
+    background: var(--red);
+    color: white;
+    border: none; border-radius: 16px;
+    font-size: 16px; font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 16px rgba(232,0,30,0.3);
+  }
+  .btn-save:hover { background: var(--red-light); }
+  .btn-save:active { transform: scale(0.97); }
+  .btn-save:disabled { background: var(--muted); box-shadow: none; cursor: not-allowed; }
+  .locked-msg {
+    text-align: center; padding: 16px 24px 0;
+    font-size: 13px; color: var(--muted);
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+
+  /* TABS */
+  .tabs { display: flex; padding: 0 16px 8px; gap: 8px; }
+  .tab {
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer; border: none;
+    transition: all 0.2s;
+    background: white;
+    color: var(--muted);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .tab.active { background: var(--red); color: white; box-shadow: 0 3px 12px rgba(232,0,30,0.25); }
+
+  /* RANKINGS */
+  .rank-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .rank-row:last-child { border-bottom: none; }
+  .rank-row:active { background: var(--bg); }
+  .rank-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .rank-1 { background: #F5C518; color: white; }
+  .rank-2 { background: #C0C0C0; color: white; }
+  .rank-3 { background: #CD7F32; color: white; }
+  .rank-n { background: var(--bg); color: var(--muted); }
+  .rank-avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--red), #FF5733);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 700; color: white;
+    flex-shrink: 0;
+  }
+  .rank-info { flex: 1; }
+  .rank-name { font-size: 14px; font-weight: 600; }
+  .rank-sub { font-size: 12px; color: var(--muted); }
+  .rank-pts { font-family: 'Bebas Neue', sans-serif; font-size: 24px; color: var(--red); }
+
+  /* TOURNAMENTS */
+  .tournament-card {
+    background: white;
+    border-radius: var(--radius);
+    margin: 0 16px 10px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .tournament-card:active { transform: scale(0.98); }
+  .tourn-header {
+    background: linear-gradient(135deg, var(--red), #FF5733);
+    padding: 14px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .tourn-name { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: white; letter-spacing: 0.8px; }
+  .tourn-badge {
+    background: rgba(255,255,255,0.2);
+    color: white; border-radius: 12px;
+    padding: 3px 10px; font-size: 12px; font-weight: 600;
+  }
+  .tourn-body { padding: 14px 16px; }
+  .tourn-meta { display: flex; gap: 16px; }
+  .tourn-stat { display: flex; flex-direction: column; gap: 2px; }
+  .tourn-stat-val { font-size: 20px; font-weight: 700; color: var(--text); }
+  .tourn-stat-key { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .tourn-members { display: flex; margin-top: 12px; }
+  .member-chip {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border: 2px solid white;
+    margin-left: -8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: white;
+  }
+  .member-chip:first-child { margin-left: 0; }
+  .more-chip {
+    background: var(--bg);
+    color: var(--muted); font-size: 11px; font-weight: 600;
+  }
+
+  /* FAB */
+  .fab {
+    position: fixed;
+    bottom: 90px; right: 24px;
+    width: 56px; height: 56px;
+    background: var(--red);
+    border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 24px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(232,0,30,0.4);
+    transition: all 0.2s;
+    border: none;
+    z-index: 50;
+  }
+  .fab:active { transform: scale(0.92); }
+
+  /* USER AUTH */
+  .auth-screen {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 40px 24px;
+    background: linear-gradient(160deg, var(--red) 0%, #B5001A 100%);
+  }
+  .auth-logo { font-family: 'Bebas Neue', sans-serif; font-size: 52px; color: white; letter-spacing: 3px; text-align: center; }
+  .auth-sub { color: rgba(255,255,255,0.75); font-size: 16px; text-align: center; margin-bottom: 40px; }
+  .auth-card { background: white; border-radius: 24px; padding: 28px 24px; width: 100%; max-width: 360px; }
+  .auth-input-wrap { margin-bottom: 14px; }
+  .auth-input-wrap label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 6px; }
+  .auth-input {
+    width: 100%; padding: 14px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    font-size: 15px; outline: none;
+    transition: border-color 0.2s;
+  }
+  .auth-input:focus { border-color: var(--red); }
+  .btn-auth {
+    width: 100%; padding: 16px;
+    background: var(--red); color: white;
+    border: none; border-radius: 14px;
+    font-size: 16px; font-weight: 700;
+    cursor: pointer; margin-top: 6px;
+    transition: all 0.2s;
+  }
+  .btn-auth:active { transform: scale(0.97); }
+  .auth-switch { text-align: center; margin-top: 16px; font-size: 14px; color: var(--muted); }
+  .auth-switch span { color: var(--red); font-weight: 600; cursor: pointer; }
+  .wc-badge { font-size: 72px; margin-bottom: 16px; }
+
+  /* STAGE FILTERS */
+  .stage-scroll { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px 12px; scrollbar-width: none; }
+  .stage-scroll::-webkit-scrollbar { display: none; }
+  .stage-chip {
+    flex-shrink: 0;
+    padding: 7px 16px;
+    border-radius: 20px;
+    font-size: 12px; font-weight: 600;
+    cursor: pointer; border: none;
+    transition: all 0.2s;
+    background: white;
+    color: var(--muted);
+    white-space: nowrap;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .stage-chip.active { background: var(--text); color: white; }
+
+  /* CREATE TOURNAMENT MODAL */
+  .create-modal { padding: 0 24px 20px; }
+  .field-label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; display: block; }
+  .field-input {
+    width: 100%; padding: 14px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px; font-size: 15px;
+    outline: none; margin-bottom: 14px;
+    transition: border-color 0.2s;
+  }
+  .field-input:focus { border-color: var(--red); }
+
+  /* FRIENDS */
+  .friend-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .friend-row:last-child { border-bottom: none; }
+  .friend-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--red), #FF8C00);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 700; color: white;
+  }
+  .friend-info { flex: 1; }
+  .friend-name { font-size: 14px; font-weight: 600; }
+  .friend-status { font-size: 12px; color: var(--muted); }
+  .btn-sm {
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer; border: none;
+    transition: all 0.15s;
+  }
+  .btn-accept { background: var(--green); color: white; }
+  .btn-add { background: var(--red); color: white; }
+  .btn-pending { background: var(--bg); color: var(--muted); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 110px; left: 50%; transform: translateX(-50%);
+    background: var(--text);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 30px;
+    font-size: 14px; font-weight: 600;
+    z-index: 500;
+    animation: toastIn 0.3s ease, toastOut 0.3s ease 2s forwards;
+    white-space: nowrap;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  @keyframes toastIn { from{opacity:0;transform:translateX(-50%) translateY(20px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }
+  @keyframes toastOut { to{opacity:0} }
+
+  /* EMPTY STATE */
+  .empty-state { text-align: center; padding: 48px 24px; }
+  .empty-icon { font-size: 52px; margin-bottom: 12px; }
+  .empty-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+  .empty-sub { font-size: 14px; color: var(--muted); }
+
+  /* PROFILE */
+  .profile-hero {
+    background: linear-gradient(160deg, var(--red), #B5001A);
+    padding: 32px 24px 28px;
+    text-align: center;
+  }
+  .profile-avatar {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; font-weight: 700; color: white;
+    margin: 0 auto 12px;
+    border: 3px solid rgba(255,255,255,0.4);
+  }
+  .profile-name { font-size: 22px; font-weight: 700; color: white; }
+  .profile-id { font-size: 13px; color: rgba(255,255,255,0.7); margin-top: 4px; }
+  .stats-row { display: flex; gap: 0; }
+  .stat-cell {
+    flex: 1; padding: 18px 10px;
+    text-align: center;
+    border-right: 1px solid var(--border);
+  }
+  .stat-cell:last-child { border-right: none; }
+  .stat-val { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: var(--red); }
+  .stat-key { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+  .menu-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 17px 16px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .menu-item:active { background: var(--bg); }
+  .menu-item-icon { font-size: 22px; width: 30px; text-align: center; }
+  .menu-item-text { flex: 1; font-size: 15px; font-weight: 500; }
+  .menu-arrow { color: var(--muted); font-size: 14px; }
+  .btn-logout {
+    margin: 20px 16px;
+    width: calc(100% - 32px);
+    padding: 16px;
+    background: rgba(232,0,30,0.08);
+    color: var(--red);
+    border: 1.5px solid rgba(232,0,30,0.2);
+    border-radius: 14px;
+    font-size: 15px; font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* LIVE BADGE */
+  .live-dot {
+    width: 8px; height: 8px;
+    background: var(--red);
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 5px;
+    animation: pulse 1s infinite;
+  }
+
+  /* INVITE CODE */
+  .invite-box {
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .invite-code { font-family: 'Space Grotesk', monospace; font-size: 20px; font-weight: 700; letter-spacing: 3px; }
+  .btn-copy {
+    background: var(--red); color: white;
+    border: none; border-radius: 10px;
+    padding: 8px 16px; font-size: 13px; font-weight: 600;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+// Firebase config
+const firebaseConfig = {
+  databaseURL: "https://prode-futbol-265a0-default-rtdb.firebaseio.com/"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// ─── WORLD CUP 2026 FULL FIXTURE DATA ───────────────────────────────────────
+const MATCHES = [
+  // GROUP STAGE
+  { id:'m1', group:'A', home:'México',home_flag:'🇲🇽', away:'Sudáfrica',away_flag:'🇿🇦', date:'2026-06-11T15:00', venue:'Estadio Azteca', stage:'Fase de Grupos', result:{home:2,away:0} },
+  { id:'m2', group:'A', home:'Corea del Sur',home_flag:'🇰🇷', away:'Chequia',away_flag:'🇨🇿', date:'2026-06-11T18:00', venue:'Estadio Akron', stage:'Fase de Grupos', result:{home:2,away:1} },
+  { id:'m3', group:'B', home:'Canadá',home_flag:'🇨🇦', away:'Bosnia-Herzegovina',away_flag:'🇧🇦', date:'2026-06-12T14:00', venue:'Toronto Stadium', stage:'Fase de Grupos', result:{home:1,away:1} },
+  { id:'m4', group:'D', home:'USA',home_flag:'🇺🇸', away:'Paraguay',away_flag:'🇵🇾', date:'2026-06-12T20:00', venue:'Los Angeles Stadium', stage:'Fase de Grupos', result:{home:4,away:1} },
+  { id:'m5', group:'B', home:'Qatar',home_flag:'🇶🇦', away:'Suiza',away_flag:'🇨🇭', date:'2026-06-13T14:00', venue:'Levi\'s Stadium', stage:'Fase de Grupos', result:{home:1,away:1} },
+  { id:'m6', group:'C', home:'Brasil',home_flag:'🇧🇷', away:'Marruecos',away_flag:'🇲🇦', date:'2026-06-13T17:00', venue:'MetLife Stadium', stage:'Fase de Grupos', result:{home:1,away:1} },
+  { id:'m7', group:'C', home:'Haití',home_flag:'🇭🇹', away:'Escocia',away_flag:'🏴󠁧󠁢󠁳󠁣󠁴󠁿', date:'2026-06-13T20:00', venue:'Gillette Stadium', stage:'Fase de Grupos', result:{home:0,away:1} },
+  { id:'m8', group:'E', home:'Alemania',home_flag:'🇩🇪', away:'Curazao',away_flag:'🇨🇼', date:'2026-06-14T14:00', venue:'Houston Stadium', stage:'Fase de Grupos', result:{home:7,away:1} },
+  { id:'m9', group:'F', home:'Países Bajos',home_flag:'🇳🇱', away:'Japón',away_flag:'🇯🇵', date:'2026-06-14T17:00', venue:'AT&T Stadium', stage:'Fase de Grupos', result:{home:2,away:2} },
+  { id:'m10', group:'E', home:'Costa de Marfil',home_flag:'🇨🇮', away:'Ecuador',away_flag:'🇪🇨', date:'2026-06-14T19:00', venue:'Lincoln Financial Field', stage:'Fase de Grupos', result:{home:1,away:0} },
+  { id:'m11', group:'F', home:'Suecia',home_flag:'🇸🇪', away:'Túnez',away_flag:'🇹🇳', date:'2026-06-14T22:00', venue:'Estadio BBVA Monterrey', stage:'Fase de Grupos', result:{home:5,away:1} },
+  { id:'m12', group:'H', home:'España',home_flag:'🇪🇸', away:'Cabo Verde',away_flag:'🇨🇻', date:'2026-06-15T12:00', venue:'Mercedes-Benz Stadium', stage:'Fase de Grupos', result:{home:0,away:0} },
+  { id:'m13', group:'G', home:'Bélgica',home_flag:'🇧🇪', away:'Egipto',away_flag:'🇪🇬', date:'2026-06-15T15:00', venue:'Lumen Field', stage:'Fase de Grupos', result:{home:1,away:1} },
+  { id:'m14', group:'H', home:'Arabia Saudita',home_flag:'🇸🇦', away:'Uruguay',away_flag:'🇺🇾', date:'2026-06-15T18:00', venue:'Hard Rock Stadium', stage:'Fase de Grupos' },
+  { id:'m15', group:'G', home:'Irán',home_flag:'🇮🇷', away:'Nueva Zelanda',away_flag:'🇳🇿', date:'2026-06-15T21:00', venue:'SoFi Stadium', stage:'Fase de Grupos' },
+  { id:'m16', group:'I', home:'Francia',home_flag:'🇫🇷', away:'Senegal',away_flag:'🇸🇳', date:'2026-06-16T15:00', venue:'MetLife Stadium', stage:'Fase de Grupos' },
+  { id:'m17', group:'I', home:'Irak',home_flag:'🇮🇶', away:'Noruega',away_flag:'🇳🇴', date:'2026-06-16T18:00', venue:'Gillette Stadium', stage:'Fase de Grupos' },
+  { id:'m18', group:'J', home:'Argentina',home_flag:'🇦🇷', away:'Argelia',away_flag:'🇩🇿', date:'2026-06-16T21:00', venue:'Arrowhead Stadium', stage:'Fase de Grupos' },
+  { id:'m19', group:'J', home:'Austria',home_flag:'🇦🇹', away:'Jordania',away_flag:'🇯🇴', date:'2026-06-17T00:00', venue:'Levi\'s Stadium', stage:'Fase de Grupos' },
+  { id:'m20', group:'K', home:'Portugal',home_flag:'🇵🇹', away:'Congo DR',away_flag:'🇨🇩', date:'2026-06-17T13:00', venue:'NRG Stadium', stage:'Fase de Grupos' },
+  { id:'m21', group:'L', home:'Inglaterra',home_flag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', away:'Croacia',away_flag:'🇭🇷', date:'2026-06-17T16:00', venue:'AT&T Stadium', stage:'Fase de Grupos' },
+  { id:'m22', group:'L', home:'Ghana',home_flag:'🇬🇭', away:'Panamá',away_flag:'🇵🇦', date:'2026-06-17T19:00', venue:'BMO Field', stage:'Fase de Grupos' },
+  { id:'m23', group:'K', home:'Uzbekistán',home_flag:'🇺🇿', away:'Colombia',away_flag:'🇨🇴', date:'2026-06-17T22:00', venue:'Estadio Azteca', stage:'Fase de Grupos' },
+  { id:'m24', group:'A', home:'Chequia',home_flag:'🇨🇿', away:'Sudáfrica',away_flag:'🇿🇦', date:'2026-06-18T12:00', venue:'Mercedes-Benz Stadium', stage:'Fase de Grupos' },
+  { id:'m25', group:'B', home:'Suiza',home_flag:'🇨🇭', away:'Bosnia-Herzegovina',away_flag:'🇧🇦', date:'2026-06-18T15:00', venue:'SoFi Stadium', stage:'Fase de Grupos' },
+  { id:'m26', group:'B', home:'Canadá',home_flag:'🇨🇦', away:'Qatar',away_flag:'🇶🇦', date:'2026-06-18T18:00', venue:'BC Place', stage:'Fase de Grupos' },
+  { id:'m27', group:'A', home:'México',home_flag:'🇲🇽', away:'Corea del Sur',away_flag:'🇰🇷', date:'2026-06-18T21:00', venue:'Estadio Akron', stage:'Fase de Grupos' },
+  { id:'m28', group:'D', home:'USA',home_flag:'🇺🇸', away:'Australia',away_flag:'🇦🇺', date:'2026-06-19T15:00', venue:'Lumen Field', stage:'Fase de Grupos' },
+  { id:'m29', group:'C', home:'Escocia',home_flag:'🏴󠁧󠁢󠁳󠁣󠁴󠁿', away:'Marruecos',away_flag:'🇲🇦', date:'2026-06-19T18:00', venue:'Gillette Stadium', stage:'Fase de Grupos' },
+  { id:'m30', group:'C', home:'Brasil',home_flag:'🇧🇷', away:'Haití',away_flag:'🇭🇹', date:'2026-06-19T20:30', venue:'Lincoln Financial Field', stage:'Fase de Grupos' },
+  { id:'m31', group:'D', home:'Türkiye',home_flag:'🇹🇷', away:'Paraguay',away_flag:'🇵🇾', date:'2026-06-19T23:00', venue:'Levi\'s Stadium', stage:'Fase de Grupos' },
+  { id:'m32', group:'F', home:'Países Bajos',home_flag:'🇳🇱', away:'Suecia',away_flag:'🇸🇪', date:'2026-06-20T13:00', venue:'NRG Stadium', stage:'Fase de Grupos' },
+  { id:'m33', group:'E', home:'Alemania',home_flag:'🇩🇪', away:'Costa de Marfil',away_flag:'🇨🇮', date:'2026-06-20T16:00', venue:'BMO Field', stage:'Fase de Grupos' },
+  { id:'m34', group:'E', home:'Ecuador',home_flag:'🇪🇨', away:'Curazao',away_flag:'🇨🇼', date:'2026-06-20T20:00', venue:'Arrowhead Stadium', stage:'Fase de Grupos' },
+  { id:'m35', group:'F', home:'Túnez',home_flag:'🇹🇳', away:'Japón',away_flag:'🇯🇵', date:'2026-06-21T00:00', venue:'Estadio BBVA', stage:'Fase de Grupos' },
+  { id:'m36', group:'H', home:'España',home_flag:'🇪🇸', away:'Arabia Saudita',away_flag:'🇸🇦', date:'2026-06-21T12:00', venue:'Mercedes-Benz Stadium', stage:'Fase de Grupos' },
+  { id:'m37', group:'G', home:'Bélgica',home_flag:'🇧🇪', away:'Irán',away_flag:'🇮🇷', date:'2026-06-21T15:00', venue:'SoFi Stadium', stage:'Fase de Grupos' },
+  { id:'m38', group:'H', home:'Uruguay',home_flag:'🇺🇾', away:'Cabo Verde',away_flag:'🇨🇻', date:'2026-06-21T18:00', venue:'Hard Rock Stadium', stage:'Fase de Grupos' },
+  { id:'m39', group:'G', home:'Nueva Zelanda',home_flag:'🇳🇿', away:'Egipto',away_flag:'🇪🇬', date:'2026-06-21T21:00', venue:'BC Place', stage:'Fase de Grupos' },
+  { id:'m40', group:'J', home:'Argentina',home_flag:'🇦🇷', away:'Austria',away_flag:'🇦🇹', date:'2026-06-22T13:00', venue:'AT&T Stadium', stage:'Fase de Grupos' },
+  { id:'m41', group:'I', home:'Francia',home_flag:'🇫🇷', away:'Irak',away_flag:'🇮🇶', date:'2026-06-22T17:00', venue:'Lincoln Financial Field', stage:'Fase de Grupos' },
+  { id:'m42', group:'I', home:'Noruega',home_flag:'🇳🇴', away:'Senegal',away_flag:'🇸🇳', date:'2026-06-22T20:00', venue:'MetLife Stadium', stage:'Fase de Grupos' },
+  { id:'m43', group:'J', home:'Jordania',home_flag:'🇯🇴', away:'Argelia',away_flag:'🇩🇿', date:'2026-06-22T23:00', venue:'Levi\'s Stadium', stage:'Fase de Grupos' },
+  { id:'m44', group:'K', home:'Portugal',home_flag:'🇵🇹', away:'Uzbekistán',away_flag:'🇺🇿', date:'2026-06-23T13:00', venue:'NRG Stadium', stage:'Fase de Grupos' },
+  { id:'m45', group:'L', home:'Inglaterra',home_flag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', away:'Ghana',away_flag:'🇬🇭', date:'2026-06-23T16:00', venue:'Gillette Stadium', stage:'Fase de Grupos' },
+  { id:'m46', group:'L', home:'Panamá',home_flag:'🇵🇦', away:'Croacia',away_flag:'🇭🇷', date:'2026-06-23T19:00', venue:'BMO Field', stage:'Fase de Grupos' },
+  { id:'m47', group:'K', home:'Colombia',home_flag:'🇨🇴', away:'Congo DR',away_flag:'🇨🇩', date:'2026-06-23T22:00', venue:'Estadio Akron', stage:'Fase de Grupos' },
+  { id:'m48', group:'B', home:'Suiza',home_flag:'🇨🇭', away:'Canadá',away_flag:'🇨🇦', date:'2026-06-24T15:00', venue:'BC Place', stage:'Fase de Grupos' },
+  { id:'m49', group:'B', home:'Bosnia-Herzegovina',away_flag:'🇶🇦', home_flag:'🇧🇦', away:'Qatar', date:'2026-06-24T15:00', venue:'Lumen Field', stage:'Fase de Grupos' },
+  { id:'m50', group:'C', home:'Escocia',home_flag:'🏴󠁧󠁢󠁳󠁣󠁴󠁿', away:'Brasil',away_flag:'🇧🇷', date:'2026-06-24T18:00', venue:'Hard Rock Stadium', stage:'Fase de Grupos' },
+  { id:'m51', group:'C', home:'Marruecos',home_flag:'🇲🇦', away:'Haití',away_flag:'🇭🇹', date:'2026-06-24T18:00', venue:'Mercedes-Benz Stadium', stage:'Fase de Grupos' },
+  { id:'m52', group:'A', home:'Chequia',home_flag:'🇨🇿', away:'México',away_flag:'🇲🇽', date:'2026-06-24T21:00', venue:'Estadio Azteca', stage:'Fase de Grupos' },
+  { id:'m53', group:'A', home:'Sudáfrica',home_flag:'🇿🇦', away:'Corea del Sur',away_flag:'🇰🇷', date:'2026-06-24T21:00', venue:'Estadio BBVA', stage:'Fase de Grupos' },
+  { id:'m54', group:'E', home:'Curazao',home_flag:'🇨🇼', away:'Costa de Marfil',away_flag:'🇨🇮', date:'2026-06-25T16:00', venue:'Lincoln Financial Field', stage:'Fase de Grupos' },
+  { id:'m55', group:'E', home:'Ecuador',home_flag:'🇪🇨', away:'Alemania',away_flag:'🇩🇪', date:'2026-06-25T16:00', venue:'MetLife Stadium', stage:'Fase de Grupos' },
+  { id:'m56', group:'F', home:'Japón',home_flag:'🇯🇵', away:'Suecia',away_flag:'🇸🇪', date:'2026-06-25T19:00', venue:'AT&T Stadium', stage:'Fase de Grupos' },
+  { id:'m57', group:'F', home:'Túnez',home_flag:'🇹🇳', away:'Países Bajos',away_flag:'🇳🇱', date:'2026-06-25T19:00', venue:'Arrowhead Stadium', stage:'Fase de Grupos' },
+  { id:'m58', group:'D', home:'Türkiye',home_flag:'🇹🇷', away:'USA',away_flag:'🇺🇸', date:'2026-06-25T22:00', venue:'SoFi Stadium', stage:'Fase de Grupos' },
+  { id:'m59', group:'D', home:'Paraguay',home_flag:'🇵🇾', away:'Australia',away_flag:'🇦🇺', date:'2026-06-25T22:00', venue:'Levi\'s Stadium', stage:'Fase de Grupos' },
+  { id:'m60', group:'I', home:'Noruega',home_flag:'🇳🇴', away:'Francia',away_flag:'🇫🇷', date:'2026-06-26T15:00', venue:'Gillette Stadium', stage:'Fase de Grupos' },
+  { id:'m61', group:'I', home:'Senegal',home_flag:'🇸🇳', away:'Irak',away_flag:'🇮🇶', date:'2026-06-26T15:00', venue:'BMO Field', stage:'Fase de Grupos' },
+  { id:'m62', group:'H', home:'Cabo Verde',home_flag:'🇨🇻', away:'Arabia Saudita',away_flag:'🇸🇦', date:'2026-06-26T20:00', venue:'NRG Stadium', stage:'Fase de Grupos' },
+  { id:'m63', group:'H', home:'Uruguay',home_flag:'🇺🇾', away:'España',away_flag:'🇪🇸', date:'2026-06-26T20:00', venue:'Estadio Akron', stage:'Fase de Grupos' },
+  { id:'m64', group:'G', home:'Egipto',home_flag:'🇪🇬', away:'Irán',away_flag:'🇮🇷', date:'2026-06-26T23:00', venue:'Lumen Field', stage:'Fase de Grupos' },
+  { id:'m65', group:'G', home:'Nueva Zelanda',home_flag:'🇳🇿', away:'Bélgica',away_flag:'🇧🇪', date:'2026-06-26T23:00', venue:'BC Place', stage:'Fase de Grupos' },
+  { id:'m66', group:'L', home:'Panamá',home_flag:'🇵🇦', away:'Inglaterra',away_flag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', date:'2026-06-27T17:00', venue:'MetLife Stadium', stage:'Fase de Grupos' },
+  { id:'m67', group:'L', home:'Croacia',home_flag:'🇭🇷', away:'Ghana',away_flag:'🇬🇭', date:'2026-06-27T17:00', venue:'Lincoln Financial Field', stage:'Fase de Grupos' },
+  { id:'m68', group:'K', home:'Colombia',home_flag:'🇨🇴', away:'Portugal',away_flag:'🇵🇹', date:'2026-06-27T19:30', venue:'Hard Rock Stadium', stage:'Fase de Grupos' },
+  { id:'m69', group:'K', home:'Congo DR',home_flag:'🇨🇩', away:'Uzbekistán',away_flag:'🇺🇿', date:'2026-06-27T19:30', venue:'Mercedes-Benz Stadium', stage:'Fase de Grupos' },
+  { id:'m70', group:'J', home:'Argelia',home_flag:'🇩🇿', away:'Austria',away_flag:'🇦🇹', date:'2026-06-27T22:00', venue:'Arrowhead Stadium', stage:'Fase de Grupos' },
+  { id:'m71', group:'J', home:'Jordania',home_flag:'🇯🇴', away:'Argentina',away_flag:'🇦🇷', date:'2026-06-27T22:00', venue:'AT&T Stadium', stage:'Fase de Grupos' },
+  // ROUND OF 32
+  { id:'m72', home:'2do-A',home_flag:'⚽', away:'2do-B',away_flag:'⚽', date:'2026-06-28T15:00', venue:'SoFi Stadium', stage:'Octavos de Final' },
+  { id:'m73', home:'1ro-C',home_flag:'⚽', away:'2do-F',away_flag:'⚽', date:'2026-06-29T13:00', venue:'NRG Stadium', stage:'Octavos de Final' },
+  { id:'m74', home:'1ro-E',home_flag:'⚽', away:'Mejor 3ro',away_flag:'⚽', date:'2026-06-29T16:30', venue:'Gillette Stadium', stage:'Octavos de Final' },
+  { id:'m75', home:'1ro-F',home_flag:'⚽', away:'2do-C',away_flag:'⚽', date:'2026-06-29T21:00', venue:'Estadio BBVA', stage:'Octavos de Final' },
+  { id:'m76', home:'2do-E',home_flag:'⚽', away:'2do-I',away_flag:'⚽', date:'2026-06-30T13:00', venue:'AT&T Stadium', stage:'Octavos de Final' },
+  { id:'m77', home:'1ro-I',home_flag:'⚽', away:'Mejor 3ro',away_flag:'⚽', date:'2026-06-30T17:00', venue:'MetLife Stadium', stage:'Octavos de Final' },
+  { id:'m78', home:'1ro-A',home_flag:'⚽', away:'Mejor 3ro',away_flag:'⚽', date:'2026-06-30T21:00', venue:'Estadio Azteca', stage:'Octavos de Final' },
+  // ROUND OF 16
+  { id:'m85', home:'TBD',home_flag:'⚽', away:'TBD',away_flag:'⚽', date:'2026-07-04T13:00', venue:'NRG Stadium', stage:'Ronda de 16' },
+  { id:'m86', home:'TBD',home_flag:'⚽', away:'TBD',away_flag:'⚽', date:'2026-07-04T17:00', venue:'Lincoln Financial Field', stage:'Ronda de 16' },
+  // QUARTERFINALS
+  { id:'m97', home:'TBD',home_flag:'⚽', away:'TBD',away_flag:'⚽', date:'2026-07-09T16:00', venue:'Gillette Stadium', stage:'Cuartos de Final' },
+  { id:'m98', home:'TBD',home_flag:'⚽', away:'TBD',away_flag:'⚽', date:'2026-07-10T15:00', venue:'SoFi Stadium', stage:'Cuartos de Final' },
+  // SEMIS
+  { id:'m101', home:'TBD',home_flag:'⚽', away:'TBD',away_flag:'⚽', date:'2026-07-14T15:00', venue:'AT&T Stadium Dallas', stage:'Semifinal' },
+  { id:'m102', home:'TBD',home_flag:'⚽', away:'TBD',away_flag:'⚽', date:'2026-07-15T15:00', venue:'Mercedes-Benz Stadium', stage:'Semifinal' },
+  // FINAL
+  { id:'m104', home:'TBD',home_flag:'🏆', away:'TBD',away_flag:'🏆', date:'2026-07-19T15:00', venue:'MetLife Stadium', stage:'Final' },
+];
+
+function getMatchStatus(match, now) {
+  const start = new Date(match.date + ':00');
+  const end = new Date(start.getTime() + 115 * 60000);
+  if (match.result) return 'done';
+  if (now >= start && now <= end) return 'live';
+  if (now < start) return 'upcoming';
+  return 'done';
+}
+
+function formatDate(dateStr) {
+  const d = new Date(dateStr + ':00');
+  return d.toLocaleString('es-AR', { weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+}
+
+function calcPoints(pred, result) {
+  if (!result || pred.home === '' || pred.away === '') return null;
+  const ph = parseInt(pred.home), pa = parseInt(pred.away);
+  const rh = result.home, ra = result.away;
+  if (ph === rh && pa === ra) return 4;
+  const predWinner = ph > pa ? 'H' : ph < pa ? 'A' : 'D';
+  const realWinner = rh > ra ? 'H' : rh < ra ? 'A' : 'D';
+  if (predWinner === realWinner) return 3;
+  return 0;
+}
+
+// ─── AUTH SCREEN ─────────────────────────────────────────────────────────────
+function AuthScreen({ onLogin }) {
+  const [mode, setMode] = useState('login');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [pass, setPass] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState('');
+
+  const handle = async () => {
+    if (!email || !pass || (mode === 'register' && !name)) { setErr('Completá todos los campos'); return; }
+    setLoading(true); setErr('');
+    try {
+      const userId = btoa(email).replace(/[^a-zA-Z0-9]/g, '').slice(0, 20);
+      const snap = await db.ref(`users/${userId}`).get();
+      if (mode === 'register') {
+        if (snap.exists()) { setErr('Email ya registrado'); setLoading(false); return; }
+        await db.ref(`users/${userId}`).set({ name, email, password: btoa(pass), points: 0, predictions_count: 0, joined: Date.now(), friendCode: userId.slice(0, 6).toUpperCase() });
+        onLogin({ id: userId, name, email });
+      } else {
+        if (!snap.exists()) { setErr('Usuario no encontrado'); setLoading(false); return; }
+        const u = snap.val();
+        if (u.password !== btoa(pass)) { setErr('Contraseña incorrecta'); setLoading(false); return; }
+        onLogin({ id: userId, ...u });
+      }
+    } catch(e) { setErr('Error de conexión. Revisá tu internet.'); }
+    setLoading(false);
+  };
+
+  return (
+    <div className="auth-screen">
+      <div className="wc-badge">⚽</div>
+      <div className="auth-logo">PRODE 2026</div>
+      <div className="auth-sub">Mundial de Fútbol · USA · México · Canadá</div>
+      <div className="auth-card">
+        <h2 style={{fontFamily:'Space Grotesk',fontWeight:700,marginBottom:20,fontSize:20}}>{mode==='login'?'Iniciar sesión':'Crear cuenta'}</h2>
+        {mode === 'register' && (
+          <div className="auth-input-wrap">
+            <label>Nombre</label>
+            <input className="auth-input" placeholder="Tu nombre" value={name} onChange={e=>setName(e.target.value)} />
+          </div>
+        )}
+        <div className="auth-input-wrap">
+          <label>Email</label>
+          <input className="auth-input" type="email" placeholder="email@ejemplo.com" value={email} onChange={e=>setEmail(e.target.value)} />
+        </div>
+        <div className="auth-input-wrap">
+          <label>Contraseña</label>
+          <input className="auth-input" type="password" placeholder="••••••••" value={pass} onChange={e=>setPass(e.target.value)} onKeyDown={e=>e.key==='Enter'&&handle()} />
+        </div>
+        {err && <div style={{color:'var(--red)',fontSize:13,marginBottom:10,textAlign:'center'}}>{err}</div>}
+        <button className="btn-auth" onClick={handle} disabled={loading}>{loading?'Cargando...':mode==='login'?'Entrar':'Registrarme'}</button>
+        <div className="auth-switch">
+          {mode==='login'?<>¿No tenés cuenta? <span onClick={()=>setMode('register')}>Registrarse</span></>:<>¿Ya tenés cuenta? <span onClick={()=>setMode('login')}>Iniciar sesión</span></>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── MATCH CARD ──────────────────────────────────────────────────────────────
+function MatchCard({ match, prediction, onClick, now }) {
+  const status = getMatchStatus(match, now);
+  const pts = prediction && match.result ? calcPoints(prediction, match.result) : null;
+
+  return (
+    <div className="match-card" onClick={onClick}>
+      <div className="match-card-header">
+        <span className="match-group">{match.stage}{match.group?' · Grupo '+match.group:''}</span>
+        <span>
+          {status==='live' && <><span className="live-dot"/><span className="match-status status-live">EN VIVO</span></>}
+          {status==='done' && <span className="match-status status-done">Finalizado</span>}
+          {status==='upcoming' && <span className="match-status status-soon">{formatDate(match.date)}</span>}
+        </span>
+      </div>
+      <div className="match-body">
+        <div className="match-team">
+          <span className="team-flag">{match.home_flag}</span>
+          <span className="team-name">{match.home}</span>
+        </div>
+        <div className="match-score-wrap">
+          {(status==='done'||status==='live') && match.result ?
+            <span className="match-score">{match.result.home}-{match.result.away}</span> :
+            prediction && prediction.home!=='' ?
+              <span className="match-score predicted">{prediction.home}-{prediction.away}</span> :
+              <span className="match-vs">VS</span>
+          }
+          {pts !== null && <span className={`match-points-badge pts-${pts}`}>{pts} pts</span>}
+          {!prediction && status==='upcoming' && <span style={{fontSize:11,color:'var(--muted)',marginTop:2}}>Sin pronóstico</span>}
+          {status==='live' && match.result && <span className="match-points-badge" style={{background:'rgba(232,0,30,0.1)',color:'var(--red)'}}>🔴 EN VIVO</span>}
+        </div>
+        <div className="match-team">
+          <span className="team-flag">{match.away_flag}</span>
+          <span className="team-name">{match.away}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── PREDICTION MODAL ────────────────────────────────────────────────────────
+function PredModal({ match, prediction, onClose, onSave, now }) {
+  const isLocked = getMatchStatus(match, now) !== 'upcoming';
+  const [h, setH] = useState(prediction ? parseInt(prediction.home)||0 : 0);
+  const [a, setA] = useState(prediction ? parseInt(prediction.away)||0 : 0);
+
+  const pts = match.result ? calcPoints({home:h,away:a}, match.result) : null;
+
+  return (
+    <div className="modal-overlay" onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div className="modal-sheet">
+        <div className="modal-handle"/>
+        <div className="modal-title">Tu Pronóstico</div>
+        <div className="modal-sub">{match.stage}{match.group?' · Grupo '+match.group:''} · {formatDate(match.date)}</div>
+        <div className="predictor-teams">
+          <div className="pred-team">
+            <span className="pred-flag">{match.home_flag}</span>
+            <span className="pred-name">{match.home}</span>
+            {!isLocked ? (
+              <div className="pred-score-box">
+                <button className="score-btn" onClick={()=>setH(Math.max(0,h-1))}>−</button>
+                <span className="score-val">{h}</span>
+                <button className="score-btn" onClick={()=>setH(h+1)}>+</button>
+              </div>
+            ) : <span className="score-val" style={{fontSize:48}}>{h}</span>}
+          </div>
+          <span className="pred-vs">:</span>
+          <div className="pred-team">
+            <span className="pred-flag">{match.away_flag}</span>
+            <span className="pred-name">{match.away}</span>
+            {!isLocked ? (
+              <div className="pred-score-box">
+                <button className="score-btn" onClick={()=>setA(Math.max(0,a-1))}>−</button>
+                <span className="score-val">{a}</span>
+                <button className="score-btn" onClick={()=>setA(a+1)}>+</button>
+              </div>
+            ) : <span className="score-val" style={{fontSize:48}}>{a}</span>}
+          </div>
+        </div>
+        {pts !== null && (
+          <div style={{textAlign:'center',marginBottom:16}}>
+            <span className={`match-points-badge pts-${pts}`} style={{fontSize:15,padding:'6px 20px'}}>
+              {pts===4?'🎯 ¡Exacto! +4 puntos':pts===3?'✅ Ganador correcto +3 puntos':'❌ Sin puntos'}
+            </span>
+          </div>
+        )}
+        {!isLocked ?
+          <button className="btn-save" onClick={()=>onSave(h,a)}>Guardar pronóstico ⚽</button> :
+          <div className="locked-msg">🔒 El partido ya comenzó, no podés editar</div>
+        }
+        <div style={{height:12}}/>
+      </div>
+    </div>
+  );
+}
+
+// ─── PARTIDOS TAB ────────────────────────────────────────────────────────────
+function PartidosTab({ user, predictions, onSavePred, now }) {
+  const [stage, setStage] = useState('Todos');
+  const [search, setSearch] = useState('');
+  const [selected, setSelected] = useState(null);
+  const stages = ['Todos','Fase de Grupos','Octavos de Final','Ronda de 16','Cuartos de Final','Semifinal','Final'];
+
+  const filtered = MATCHES.filter(m => {
+    if (stage !== 'Todos' && m.stage !== stage) return false;
+    if (search && !m.home.toLowerCase().includes(search.toLowerCase()) && !m.away.toLowerCase().includes(search.toLowerCase())) return false;
+    return true;
+  });
+
+  return (
+    <div className="page">
+      <div className="search-wrap">
+        <div className="search-box">
+          <span className="search-icon">🔍</span>
+          <input placeholder="Buscar equipo..." value={search} onChange={e=>setSearch(e.target.value)} />
+        </div>
+      </div>
+      <div className="ranking-banner" onClick={()=>{}}>
+        <span className="ranking-banner-icon">🏆</span>
+        <div className="ranking-banner-text">
+          <h3>Ranking Global</h3>
+          <p>Competí con todos los usuarios</p>
+        </div>
+        <span className="ranking-banner-arrow">›</span>
+      </div>
+      <div className="section-title">MIS PRONÓSTICOS</div>
+      <div className="stage-scroll">
+        {stages.map(s=><button key={s} className={`stage-chip${stage===s?' active':''}`} onClick={()=>setStage(s)}>{s}</button>)}
+      </div>
+      {filtered.map(m=>(
+        <MatchCard key={m.id} match={m} prediction={predictions[m.id]} onClick={()=>setSelected(m)} now={now}/>
+      ))}
+      {selected && (
+        <PredModal match={selected} prediction={predictions[selected.id]} onClose={()=>setSelected(null)}
+          onSave={(h,a)=>{ onSavePred(selected.id,h,a); setSelected(null); }} now={now}/>
+      )}
+    </div>
+  );
+}
+
+// ─── POSICIONES TAB ──────────────────────────────────────────────────────────
+function PosicionesTab({ currentUser }) {
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const ref = db.ref('users');
+    const handler = ref.on('value', snap => {
+      if (snap.exists()) {
+        const list = Object.entries(snap.val()).map(([id,u])=>({id,...u}))
+          .sort((a,b)=>(b.points||0)-(a.points||0));
+        setUsers(list);
+      }
+      setLoading(false);
+    });
+    return ()=>ref.off('value',handler);
+  }, []);
+
+  if (loading) return <div className="empty-state"><div className="empty-icon">⏳</div><div className="empty-title">Cargando...</div></div>;
+
+  return (
+    <div className="page">
+      <div className="section-title" style={{padding:'16px 16px 12px'}}>RANKING GLOBAL · MUNDIAL 2026</div>
+      <div className="card" style={{margin:'0 16px 16px'}}>
+        {users.map((u, i) => (
+          <div className="rank-row" key={u.id}>
+            <div className={`rank-num rank-${i<3?i+1:'n'}`}>{i+1}</div>
+            <div className="rank-avatar" style={{background:u.id===currentUser.id?'linear-gradient(135deg, var(--red), #FF5733)':'linear-gradient(135deg, #667eea, #764ba2)'}}>
+              {(u.name||'?')[0].toUpperCase()}
+            </div>
+            <div className="rank-info">
+              <div className="rank-name">{u.name}{u.id===currentUser.id?' (Vos)':''}</div>
+              <div className="rank-sub">{u.predictions_count||0} pronósticos</div>
+            </div>
+            <div className="rank-pts">{u.points||0}</div>
+          </div>
+        ))}
+        {users.length===0 && <div style={{padding:24,textAlign:'center',color:'var(--muted)'}}>No hay datos aún</div>}
+      </div>
+    </div>
+  );
+}
+
+// ─── TORNEOS TAB ─────────────────────────────────────────────────────────────
+function TorneosTab({ user, showToast }) {
+  const [torneos, setTorneos] = useState([]);
+  const [requests, setRequests] = useState([]);
+  const [tab, setTab] = useState('mis');
+  const [showCreate, setShowCreate] = useState(false);
+  const [showFriends, setShowFriends] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [friendCode, setFriendCode] = useState('');
+  const [selectedTourn, setSelectedTourn] = useState(null);
+
+  useEffect(() => {
+    const ref = db.ref('tournaments');
+    const handler = ref.on('value', snap => {
+      if (!snap.exists()) { setTorneos([]); return; }
+      const all = Object.entries(snap.val()).map(([id,t])=>({id,...t}));
+      setTorneos(all.filter(t => t.members && t.members[user.id]));
+    });
+    return ()=>ref.off('value',handler);
+  }, [user.id]);
+
+  useEffect(() => {
+    const ref = db.ref(`friendRequests/${user.id}`);
+    const handler = ref.on('value', snap => {
+      if (!snap.exists()) { setRequests([]); return; }
+      setRequests(Object.entries(snap.val()).map(([id,r])=>({id,...r})));
+    });
+    return ()=>ref.off('value',handler);
+  }, [user.id]);
+
+  const createTournament = async () => {
+    if (!newName) return;
+    const id = 'T' + Date.now();
+    await db.ref(`tournaments/${id}`).set({
+      name: newName,
+      creator: user.id,
+      creatorName: user.name,
+      members: { [user.id]: { name: user.name, points: user.points||0 } },
+      code: id.slice(-6).toUpperCase(),
+      created: Date.now()
+    });
+    setNewName(''); setShowCreate(false);
+    showToast('🏆 Torneo creado exitosamente');
+  };
+
+  const sendFriendRequest = async () => {
+    if (!friendCode || friendCode.length < 4) { showToast('Ingresá un código válido'); return; }
+    const snap = await db.ref('users').orderByChild('friendCode').equalTo(friendCode.toUpperCase()).get();
+    if (!snap.exists()) { showToast('❌ Código no encontrado'); return; }
+    const [[targetId, targetUser]] = Object.entries(snap.val());
+    if (targetId === user.id) { showToast('Ese es tu propio código 😄'); return; }
+    await db.ref(`friendRequests/${targetId}/${user.id}`).set({ from: user.id, fromName: user.name, status: 'pending' });
+    showToast('✅ Solicitud enviada a ' + targetUser.name);
+    setFriendCode('');
+  };
+
+  const acceptRequest = async (req) => {
+    await db.ref(`friendRequests/${user.id}/${req.id}`).update({ status: 'accepted' });
+    showToast('🤝 Amigo aceptado');
+  };
+
+  const inviteToTournament = async (tourn) => {
+    showToast('Compartí el código: ' + tourn.code);
+  };
+
+  const joinTournament = async () => {
+    if (!friendCode) return;
+    const snap = await db.ref('tournaments').orderByChild('code').equalTo(friendCode.toUpperCase()).get();
+    if (!snap.exists()) { showToast('❌ Torneo no encontrado'); return; }
+    const [[id]] = Object.entries(snap.val());
+    await db.ref(`tournaments/${id}/members/${user.id}`).set({ name: user.name, points: user.points||0 });
+    showToast('🏆 ¡Te uniste al torneo!');
+    setFriendCode('');
+  };
+
+  return (
+    <div className="page">
+      <div className="tabs" style={{padding:'16px 16px 8px'}}>
+        <button className={`tab${tab==='mis'?' active':''}`} onClick={()=>setTab('mis')}>Mis Torneos</button>
+        <button className={`tab${tab==='amigos'?' active':''}`} onClick={()=>setTab('amigos')}>
+          Amigos {requests.filter(r=>r.status==='pending').length>0&&<span style={{background:'var(--red)',color:'white',borderRadius:'50%',width:16,height:16,fontSize:10,display:'inline-flex',alignItems:'center',justifyContent:'center',marginLeft:4}}>{requests.filter(r=>r.status==='pending').length}</span>}
+        </button>
+      </div>
+
+      {tab==='mis' && (
+        <>
+          {torneos.length===0 ? (
+            <div className="empty-state">
+              <div className="empty-icon">🏆</div>
+              <div className="empty-title">Sin torneos aún</div>
+              <div className="empty-sub">Creá uno o unite con un código</div>
+            </div>
+          ) : torneos.map(t => (
+            <div className="tournament-card" key={t.id} onClick={()=>setSelectedTourn(t)}>
+              <div className="tourn-header">
+                <span className="tourn-name">{t.name}</span>
+                <span className="tourn-badge">Código: {t.code}</span>
+              </div>
+              <div className="tourn-body">
+                <div className="tourn-meta">
+                  <div className="tourn-stat"><span className="tourn-stat-val">{Object.keys(t.members||{}).length}</span><span className="tourn-stat-key">Jugadores</span></div>
+                  <div className="tourn-stat"><span className="tourn-stat-val">{t.members[user.id]?.points||0}</span><span className="tourn-stat-key">Tus pts</span></div>
+                </div>
+                <div className="tourn-members" style={{marginTop:12}}>
+                  {Object.entries(t.members||{}).slice(0,5).map(([id,m])=>(
+                    <div key={id} className="member-chip" style={{background:`hsl(${id.charCodeAt(0)*30}deg,60%,50%)`}}>{m.name[0]}</div>
+                  ))}
+                  {Object.keys(t.members||{}).length>5&&<div className="member-chip more-chip">+{Object.keys(t.members||{}).length-5}</div>}
+                </div>
+              </div>
+            </div>
+          ))}
+
+          {/* TOURNAMENT DETAIL */}
+          {selectedTourn && (
+            <div className="modal-overlay" onClick={e=>e.target===e.currentTarget&&setSelectedTourn(null)}>
+              <div className="modal-sheet">
+                <div className="modal-handle"/>
+                <div className="modal-title">{selectedTourn.name}</div>
+                <div className="invite-box" style={{margin:'0 24px 20px'}}>
+                  <div>
+                    <div style={{fontSize:11,color:'var(--muted)',fontWeight:600,textTransform:'uppercase',letterSpacing:'0.5px',marginBottom:4}}>Código de invitación</div>
+                    <div className="invite-code">{selectedTourn.code}</div>
+                  </div>
+                  <button className="btn-copy" onClick={()=>{navigator.clipboard.writeText(selectedTourn.code);showToast('Código copiado')}}>Copiar</button>
+                </div>
+                <div className="section-title" style={{paddingTop:0}}>TABLA DE POSICIONES</div>
+                <div className="card" style={{margin:'0 16px 16px'}}>
+                  {Object.entries(selectedTourn.members||{}).sort(([,a],[,b])=>b.points-a.points).map(([id,m],i)=>(
+                    <div className="rank-row" key={id}>
+                      <div className={`rank-num rank-${i<3?i+1:'n'}`}>{i+1}</div>
+                      <div className="rank-avatar">{m.name[0]}</div>
+                      <div className="rank-info"><div className="rank-name">{m.name}{id===user.id?' (Vos)':''}</div></div>
+                      <div className="rank-pts">{m.points||0}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+
+      {tab==='amigos' && (
+        <>
+          <div className="card" style={{margin:'0 16px 12px',padding:16}}>
+            <div className="field-label">Tu código de amigo</div>
+            <div className="invite-box" style={{marginBottom:0}}>
+              <div className="invite-code">{user.friendCode||user.id.slice(0,6).toUpperCase()}</div>
+              <button className="btn-copy" onClick={()=>{navigator.clipboard.writeText(user.friendCode||user.id.slice(0,6).toUpperCase());showToast('Código copiado')}}>Copiar</button>
+            </div>
+          </div>
+          <div className="card" style={{margin:'0 16px 12px',padding:16}}>
+            <div className="field-label">Agregar amigo o unirse a torneo</div>
+            <div style={{display:'flex',gap:8}}>
+              <input className="field-input" style={{marginBottom:0,flex:1}} placeholder="Código de amigo o torneo" value={friendCode} onChange={e=>setFriendCode(e.target.value.toUpperCase())} maxLength={8} />
+            </div>
+            <div style={{display:'flex',gap:8,marginTop:10}}>
+              <button className="btn-save" style={{flex:1,padding:12,fontSize:13}} onClick={sendFriendRequest}>+ Amigo</button>
+              <button className="btn-save" style={{flex:1,padding:12,fontSize:13,background:'var(--text)'}} onClick={joinTournament}>Unirse torneo</button>
+            </div>
+          </div>
+          {requests.filter(r=>r.status==='pending').length>0 && (
+            <>
+              <div className="section-title">SOLICITUDES PENDIENTES</div>
+              <div className="card" style={{margin:'0 16px 12px'}}>
+                {requests.filter(r=>r.status==='pending').map(r=>(
+                  <div className="friend-row" key={r.id}>
+                    <div className="friend-avatar">{r.fromName?.[0]||'?'}</div>
+                    <div className="friend-info"><div className="friend-name">{r.fromName}</div><div className="friend-status">Quiere ser tu amigo</div></div>
+                    <button className="btn-sm btn-accept" onClick={()=>acceptRequest(r)}>Aceptar</button>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+        </>
+      )}
+
+      <button className="fab" onClick={()=>setShowCreate(true)}>+</button>
+
+      {showCreate && (
+        <div className="modal-overlay" onClick={e=>e.target===e.currentTarget&&setShowCreate(false)}>
+          <div className="modal-sheet">
+            <div className="modal-handle"/>
+            <div className="modal-title">Crear Torneo</div>
+            <div className="create-modal">
+              <label className="field-label">Nombre del torneo</label>
+              <input className="field-input" placeholder="ej: Los Pibes de Jujuy" value={newName} onChange={e=>setNewName(e.target.value)} />
+              <button className="btn-save" onClick={createTournament} disabled={!newName}>Crear Torneo 🏆</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── PERFIL TAB ──────────────────────────────────────────────────────────────
+function PerfilTab({ user, predictions, onLogout }) {
+  const totalPts = Object.values(predictions).reduce((acc, p) => {
+    const m = MATCHES.find(m=>m.id===p.matchId);
+    if (m && m.result) { const pts = calcPoints(p, m.result); return acc + (pts||0); }
+    return acc;
+  }, 0);
+  const done = Object.values(predictions).filter(p=>{ const m=MATCHES.find(mm=>mm.id===p.matchId); return m&&m.result; });
+  const exact = done.filter(p=>{ const m=MATCHES.find(mm=>mm.id===p.matchId); return m&&calcPoints(p,m.result)===4; });
+  const winner = done.filter(p=>{ const m=MATCHES.find(mm=>mm.id===p.matchId); return m&&calcPoints(p,m.result)===3; });
+
+  return (
+    <div className="page">
+      <div className="profile-hero">
+        <div className="profile-avatar">{(user.name||'?')[0].toUpperCase()}</div>
+        <div className="profile-name">{user.name}</div>
+        <div className="profile-id">🏅 Código: {user.friendCode||user.id.slice(0,6).toUpperCase()}</div>
+      </div>
+      <div className="card" style={{margin:'16px 16px 12px'}}>
+        <div className="stats-row">
+          <div className="stat-cell"><div className="stat-val">{totalPts}</div><div className="stat-key">Puntos</div></div>
+          <div className="stat-cell"><div className="stat-val">{Object.keys(predictions).length}</div><div className="stat-key">Pronóst.</div></div>
+          <div className="stat-cell"><div className="stat-val">{exact.length}</div><div className="stat-key">Exactos</div></div>
+          <div className="stat-cell"><div className="stat-val">{winner.length}</div><div className="stat-key">Ganador</div></div>
+        </div>
+      </div>
+      <div className="card" style={{margin:'0 16px 12px'}}>
+        <div className="menu-item"><span className="menu-item-icon">⚽</span><span className="menu-item-text">Mis pronósticos</span><span className="menu-arrow">›</span></div>
+        <div className="menu-item"><span className="menu-item-icon">🏆</span><span className="menu-item-text">Mis torneos</span><span className="menu-arrow">›</span></div>
+        <div className="menu-item"><span className="menu-item-icon">👥</span><span className="menu-item-text">Mis amigos</span><span className="menu-arrow">›</span></div>
+      </div>
+      <div className="card" style={{margin:'0 16px 12px',padding:'12px 16px',fontSize:13,color:'var(--muted)',lineHeight:1.7}}>
+        <div style={{fontWeight:700,color:'var(--text)',marginBottom:6}}>⚡ Sistema de puntos</div>
+        <div>🎯 <b>Resultado exacto</b>: 4 puntos</div>
+        <div>✅ <b>Ganador correcto</b>: 3 puntos</div>
+        <div>❌ <b>Sin puntos</b>: 0 puntos</div>
+        <div style={{marginTop:6,color:'var(--muted)'}}>Los pronósticos se bloquean al iniciar el partido.</div>
+      </div>
+      <button className="btn-logout" onClick={onLogout}>Cerrar sesión</button>
+    </div>
+  );
+}
+
+// ─── MAIN APP ────────────────────────────────────────────────────────────────
+function App() {
+  const [user, setUser] = useState(null);
+  const [tab, setTab] = useState('partidos');
+  const [predictions, setPredictions] = useState({});
+  const [toast, setToast] = useState(null);
+  const [now, setNow] = useState(new Date());
+  const toastTimer = useRef(null);
+
+  // Tick clock
+  useEffect(() => {
+    const t = setInterval(()=>setNow(new Date()), 30000);
+    return ()=>clearInterval(t);
+  }, []);
+
+  // Load predictions
+  useEffect(() => {
+    if (!user) return;
+    const ref = db.ref(`predictions/${user.id}`);
+    const handler = ref.on('value', snap => {
+      if (snap.exists()) setPredictions(snap.val());
+      else setPredictions({});
+    });
+    return ()=>ref.off('value',handler);
+  }, [user]);
+
+  // Auto-update real-time match results from Firebase
+  useEffect(() => {
+    const ref = db.ref('liveResults');
+    const handler = ref.on('value', snap => {
+      if (snap.exists()) {
+        const live = snap.val();
+        MATCHES.forEach(m => {
+          if (live[m.id]) m.result = live[m.id];
+        });
+      }
+    });
+    return()=>ref.off('value',handler);
+  }, []);
+
+  const showToast = (msg) => {
+    setToast(msg);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(()=>setToast(null), 2600);
+  };
+
+  const savePrediction = async (matchId, home, away) => {
+    if (!user) return;
+    const match = MATCHES.find(m=>m.id===matchId);
+    if (getMatchStatus(match, now) !== 'upcoming') { showToast('🔒 El partido ya comenzó'); return; }
+    
+    await db.ref(`predictions/${user.id}/${matchId}`).set({ matchId, home, away, ts: Date.now() });
+    
+    // Recalculate points
+    const snap = await db.ref(`predictions/${user.id}`).get();
+    const preds = snap.val() || {};
+    let totalPoints = 0;
+    let count = 0;
+    Object.values(preds).forEach(p => {
+      const m = MATCHES.find(mm=>mm.id===p.matchId);
+      if (m && m.result) totalPoints += calcPoints(p, m.result)||0;
+      count++;
+    });
+    await db.ref(`users/${user.id}`).update({ points: totalPoints, predictions_count: count });
+    showToast('✅ Pronóstico guardado');
+  };
+
+  const handleLogin = (u) => {
+    setUser(u);
+    localStorage.setItem('prode_user', JSON.stringify(u));
+  };
+
+  const handleLogout = () => {
+    setUser(null);
+    localStorage.removeItem('prode_user');
+    setPredictions({});
+  };
+
+  // Restore session
+  useEffect(() => {
+    const saved = localStorage.getItem('prode_user');
+    if (saved) {
+      try {
+        const u = JSON.parse(saved);
+        db.ref(`users/${u.id}`).get().then(snap => {
+          if (snap.exists()) setUser({ id: u.id, ...snap.val() });
+        });
+      } catch(e) {}
+    }
+  }, []);
+
+  if (!user) return <AuthScreen onLogin={handleLogin}/>;
+
+  const navItems = [
+    { id:'partidos', icon:'⚽', label:'Partidos' },
+    { id:'posiciones', icon:'📊', label:'Posiciones' },
+    { id:'torneos', icon:'🏆', label:'Torneos' },
+    { id:'perfil', icon:'👤', label:'Perfil' },
+  ];
+
+  return (
+    <>
+      <div className="topbar">
+        <div className="topbar-title">
+          <span className="topbar-trophy">⚽</span>
+          {tab==='partidos'?'MUNDIAL 2026':tab==='posiciones'?'RANKING':tab==='torneos'?'TORNEOS':'MI PERFIL'}
+        </div>
+        <div className="topbar-right">
+          <div className="topbar-avatar" onClick={()=>setTab('perfil')}>{(user.name||'?')[0].toUpperCase()}</div>
+        </div>
+      </div>
+
+      {tab==='partidos' && <PartidosTab user={user} predictions={predictions} onSavePred={savePrediction} now={now}/>}
+      {tab==='posiciones' && <PosicionesTab currentUser={user}/>}
+      {tab==='torneos' && <TorneosTab user={user} showToast={showToast}/>}
+      {tab==='perfil' && <PerfilTab user={user} predictions={predictions} onLogout={handleLogout}/>}
+
+      <nav className="bottom-nav">
+        {navItems.map(n=>(
+          <div key={n.id} className={`nav-item${tab===n.id?' active':''}`} onClick={()=>setTab(n.id)}>
+            <span className="nav-icon">{n.icon}</span>
+            <span className="nav-label">{n.label}</span>
+          </div>
+        ))}
+      </nav>
+
+      {toast && <div className="toast">{toast}</div>}
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
