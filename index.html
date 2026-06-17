@@ -134,6 +134,16 @@ button, input { font-family: 'Inter', sans-serif; }
   font-size: 14px; color: var(--text3);
 }
 .auth-switch span { color: var(--red3); font-weight: 600; cursor: pointer; }
+.btn-toggle {
+  width: 100%; margin-top: 14px;
+  background: transparent; border: none;
+  font-size: 14px; color: var(--text3);
+  cursor: pointer; padding: 8px;
+  border-radius: var(--r-xs);
+  transition: color .2s;
+}
+.btn-toggle:hover { color: var(--text); }
+.btn-toggle b { color: var(--red3); font-weight: 700; }
 .err-box {
   background: rgba(232,0,30,.1); color: #FF6B7A;
   border: 1px solid rgba(232,0,30,.25);
@@ -756,17 +766,15 @@ button, input { font-family: 'Inter', sans-serif; }
     <h2 id="auth-h">Iniciar sesión</h2>
     <div id="name-wrap" style="display:none">
       <label class="f-label">Nombre</label>
-      <input class="f-input" id="i-name" placeholder="Tu nombre" />
+      <input class="f-input" id="i-name" placeholder="Tu nombre" autocomplete="name" />
     </div>
     <label class="f-label">Email</label>
-    <input class="f-input" id="i-email" type="email" placeholder="email@ejemplo.com" />
+    <input class="f-input" id="i-email" type="email" placeholder="email@ejemplo.com" autocomplete="email" />
     <label class="f-label">Contraseña</label>
-    <input class="f-input" id="i-pass" type="password" placeholder="••••••••" />
+    <input class="f-input" id="i-pass" type="password" placeholder="••••••••" autocomplete="current-password" />
     <div class="err-box" id="auth-err"></div>
-    <button class="btn-main" id="auth-btn">Entrar</button>
-    <div class="auth-switch">
-      <span id="auth-sw-txt">¿No tenés cuenta? </span><span id="auth-toggle">Registrarse</span>
-    </div>
+    <button class="btn-main" id="auth-btn" type="button">Entrar</button>
+    <button class="btn-toggle" id="auth-toggle" type="button">¿No tenés cuenta? <b>Registrarse</b></button>
   </div>
 </div>
 
@@ -1021,17 +1029,26 @@ let _tt;function toast(msg){const el=$('toast');el.textContent=msg;el.classList.
 let authMode='login';
 function showAuth(){$('loading').style.display='none';$('auth-screen').style.display='flex';$('app').style.display='none';}
 function showApp(){$('loading').style.display='none';$('auth-screen').style.display='none';$('app').style.display='block';initApp();}
-$('auth-toggle').onclick=()=>{
-  authMode = authMode==='login' ? 'register' : 'login';
-  const isLogin = authMode==='login';
-  $('auth-h').textContent       = isLogin ? 'Iniciar sesión' : 'Crear cuenta';
-  $('auth-btn').textContent     = isLogin ? 'Entrar' : 'Registrarme';
-  $('auth-toggle').textContent  = isLogin ? 'Registrarse' : 'Iniciar sesión';
-  $('auth-sw-txt').textContent  = isLogin ? '¿No tenés cuenta? ' : '¿Ya tenés cuenta? ';
-  $('name-wrap').style.display  = isLogin ? 'none' : 'block';
-  $('auth-err').style.display   = 'none';
+$('auth-toggle').onclick = function() {
+  authMode = (authMode === 'login') ? 'register' : 'login';
+  if (authMode === 'register') {
+    $('auth-h').textContent = 'Crear cuenta';
+    $('auth-btn').textContent = 'Registrarme';
+    $('auth-toggle').innerHTML = '¿Ya tenés cuenta? <b>Iniciar sesión</b>';
+    $('name-wrap').style.display = 'block';
+  } else {
+    $('auth-h').textContent = 'Iniciar sesión';
+    $('auth-btn').textContent = 'Entrar';
+    $('auth-toggle').innerHTML = '¿No tenés cuenta? <b>Registrarse</b>';
+    $('name-wrap').style.display = 'none';
+  }
+  $('auth-err').style.display = 'none';
 };
-function showErr(m){$('auth-err').textContent=m;$('auth-err').style.display='block';}
+function showErr(m){
+  $('auth-err').textContent=m;
+  $('auth-err').style.display='block';
+  setTimeout(()=>{$('auth-err').style.display='none';}, 4000);
+}
 async function doAuth(){const email=$('i-email').value.trim(),pass=$('i-pass').value,name=$('i-name').value.trim();$('auth-err').style.display='none';if(!email||!pass){showErr('Completá todos los campos');return;}if(authMode==='register'&&!name){showErr('Ingresá tu nombre');return;}$('auth-btn').disabled=true;$('auth-btn').textContent='Cargando...';try{const uid=makeId(email),ex=await fbGet(`users/${uid}`);if(authMode==='register'){if(ex!==null){showErr('Email ya registrado');return;}const fc=uid.slice(0,6).toUpperCase();await fbSet(`users/${uid}`,{name,email,password:btoa(pass),points:0,predictions_count:0,joined:Date.now(),friendCode:fc});USER={id:uid,name,email,points:0,predictions_count:0,friendCode:fc};}else{if(ex===null){showErr('Usuario no encontrado');return;}if(ex.password!==btoa(pass)){showErr('Contraseña incorrecta');return;}USER={id:uid,...ex};}localStorage.setItem('prode_uid',USER.id);showApp();}catch(e){console.error(e);showErr('Error de conexión con Firebase');}finally{$('auth-btn').disabled=false;$('auth-btn').textContent=authMode==='login'?'Entrar':'Registrarme';}}
 $('auth-btn').onclick=doAuth;$('i-pass').onkeydown=e=>{if(e.key==='Enter')doAuth();};
 
